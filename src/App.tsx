@@ -264,6 +264,17 @@ export function App() {
         </SplatProvider>
       </Canvas>
       <Minimap sites={setup.minimapSites} viewer={viewer} visibleTimes={setup.visibleTimes} north={setup.north} />
+      <h1 className="page-title">Will I see fireworks on Guy Fawkes Day?</h1>
+      <dl className="controls-help" aria-label="Keyboard controls">
+        <dt><kbd>W</kbd> <kbd>S</kbd></dt>
+        <dd>forward / back</dd>
+        <dt><kbd>A</kbd> <kbd>D</kbd></dt>
+        <dd>turn left / right</dd>
+        <dt><kbd>Q</kbd> <kbd>E</kbd></dt>
+        <dd>strafe left / right</dd>
+        <dt><kbd>X</kbd> <kbd>Y</kbd></dt>
+        <dd>fly up / down</dd>
+      </dl>
       <div className="scene-picker">
         <label htmlFor="scene-select">Location</label>
         <select

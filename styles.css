@@ -137,8 +137,79 @@ canvas {
 @media (max-width: 480px) {
   .scene-picker {
     top: auto;
-    bottom: 12px;
+    bottom: 64px; /* above the page title */
     left: 12px;
     max-width: calc(100vw - 24px);
   }
+}
+
+/* --- Page title (bottom) ------------------------------------------------- */
+.page-title {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  border: 1px solid rgba(241, 243, 245, 0.16);
+  border-radius: 12px;
+  background: rgba(17, 20, 24, 0.78);
+  backdrop-filter: blur(6px);
+  font-size: clamp(16px, 2.4vw, 24px);
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none; /* never steals clicks or focus from the scene */
+}
+
+@media (max-width: 480px) {
+  .page-title { bottom: 12px; max-width: calc(100vw - 24px); }
+}
+
+/* --- Controls help (bottom left) ----------------------------------------- */
+.controls-help {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 8px;
+  align-items: center;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(241, 243, 245, 0.16);
+  border-radius: 12px;
+  background: rgba(17, 20, 24, 0.78);
+  backdrop-filter: blur(6px);
+  color: rgba(241, 243, 245, 0.62);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.controls-help dt { white-space: nowrap; }
+.controls-help dd { margin: 0; }
+
+.controls-help kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 1px 4px;
+  border: 1px solid rgba(241, 243, 245, 0.3);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: #f1f3f5;
+  font: 600 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+}
+
+/* When the window is too narrow for both, sit above the bottom title. */
+@media (max-width: 960px) {
+  .controls-help { bottom: 72px; }
+}
+
+/* Keyboard controls mean nothing on touch-only devices. */
+@media (max-width: 480px), (hover: none) and (pointer: coarse) {
+  .controls-help { display: none; }
 }
