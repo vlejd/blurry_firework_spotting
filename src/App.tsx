@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
@@ -15,46 +15,59 @@ import demoScenes from './data/blurry_demo_scenes.json';
 // also in src/data if you want to switch back.
 import fireworkSites from './data/london_bonfire_night_fireworks_2026.json';
 
-const SCENE = {
-  placeId: 'h8oatg1xurke9ifl6yik99io',
-  modelId: 'b7r11yeeky4vg5fb3yzrbev2',
-} as const;
+// --- Scenes ------------------------------------------------------------------
+// Each entry in blurry_demo_scenes.json carries what the app needs per scene:
+//  - placeId/modelId: the Blurry source.
+//  - lat/lon: the scene's GPS position (world origin).
+//  - transform: column-major 4×4 model→world matrix (Blurry place × model
+//    transforms). Most scans just need Z-up → Y-up; some are also rotated/offset.
+//  - start: camera start position in world space (eye height near the scan's
+//    centre of mass; Seven Dials keeps the template's tuned view).
+//  - northYawDeg: which way geographic north points. Blurry has no geo-reference
+//    for scans, so this is a manual calibration: 0 = north along -Z (the start
+//    view's forward direction); positive turns north to the left (toward -X).
+interface DemoScene extends GeoPoint {
+  placeId: string;
+  modelId: string;
+  start: [number, number, number];
+  northYawDeg: number;
+  transform: number[];
+}
+const SCENES = demoScenes as DemoScene[];
+const DEFAULT_PLACE_ID = 'h8oatg1xurke9ifl6yik99io'; // Seven Dials
+// Fireworks launch from ground level; the start camera sits this far above it.
+const EYE_HEIGHT = 2;
 
-// Which way geographic north points in the scan. Blurry's place metadata has no
-// geo-reference, so this is a manual calibration: 0 = north along -Z (the start
-// view's forward direction); positive turns north to the left (toward -X).
-// Rotating this swings every firework around the scene's origin.
-const SCENE_NORTH_YAW_DEG = 0;
+/** Reads `#place=<placeId>` so a scene can be linked to directly. */
+function initialPlaceId(): string {
+  const fromHash = new URLSearchParams(window.location.hash.slice(1)).get('place');
+  return SCENES.some((scene) => scene.placeId === fromHash) ? fromHash! : DEFAULT_PLACE_ID;
+}
 
-// GPS of the loaded scene, looked up by placeId so swapping scenes just works.
-const sceneGeo = demoScenes.find((scene) => scene.placeId === SCENE.placeId);
-if (!sceneGeo) throw new Error(`No GPS entry for place ${SCENE.placeId} in blurry_demo_scenes.json`);
+/** Everything that depends on which scene is loaded, rebuilt when it changes. */
+function buildSceneSetup(scene: DemoScene) {
+  const groundY = scene.start[1] - EYE_HEIGHT;
+  const sites = (fireworkSites as GeoPoint[]).map((site) =>
+    geoToScene(site, scene, scene.northYawDeg, groundY)
+  );
+  // Geographic north in world x/z: project a point slightly north of the scene.
+  const northPoint = geoToScene({ name: 'north', lat: scene.lat + 0.01, lon: scene.lon }, scene, scene.northYawDeg);
+  const northLength = Math.hypot(northPoint.x, northPoint.z);
+  return {
+    sites,
+    minimapSites: (fireworkSites as GeoPoint[]).map(
+      (site, index): MinimapSite => ({ name: site.name, x: sites[index]!.x, z: sites[index]!.z })
+    ),
+    north: { x: northPoint.x / northLength, z: northPoint.z / northLength },
+    // performance.now() of the last frame each site's firework was actually visible.
+    visibleTimes: new Float64Array(sites.length).fill(-Infinity),
+    matrix: new THREE.Matrix4().fromArray(scene.transform),
+  };
+}
 
-// Launch sites relative to the scene origin, at the scene's ground level (y = 0).
-const FIREWORK_SITES = (fireworkSites as GeoPoint[]).map((site) =>
-  geoToScene(site, sceneGeo, SCENE_NORTH_YAW_DEG)
-);
-
-// --- Minimap shared state ----------------------------------------------------
-// Plain mutable objects shared between the 3D loop and the DOM minimap, so the
-// map can follow the camera every frame without React re-renders.
-const MINIMAP_SITES: MinimapSite[] = (fireworkSites as GeoPoint[]).map((site, index) => ({
-  name: site.name,
-  x: FIREWORK_SITES[index]!.x,
-  z: FIREWORK_SITES[index]!.z,
-}));
+// Camera pose shared with the DOM minimap: a plain mutable object, so the map
+// can follow the camera every frame without React re-renders.
 const viewer: ViewerState = { x: 0, z: 0, yaw: 0, horizontalFov: Math.PI / 2 };
-// performance.now() of the last frame each site's firework was actually visible.
-const visibleTimes = new Float64Array(FIREWORK_SITES.length).fill(-Infinity);
-const recordVisible = (siteIndex: number) => {
-  visibleTimes[siteIndex] = performance.now();
-};
-// Geographic north in world x/z: project a point slightly north of the scene.
-const NORTH = (() => {
-  const point = geoToScene({ name: 'north', lat: sceneGeo.lat + 0.01, lon: sceneGeo.lon }, sceneGeo, SCENE_NORTH_YAW_DEG);
-  const length = Math.hypot(point.x, point.z);
-  return { x: point.x / length, z: point.z / length };
-})();
 
 // --- Splat quality vs. detail distance -------------------------------------
 // The SDK always draws the whole scene at its coarsest level, then spends
@@ -191,7 +204,38 @@ function publishViewer(camera: THREE.Camera) {
   }
 }
 
+/** Puts the camera at the scene's start position, facing -Z, when the scene changes. */
+function CameraStart({ position }: { position: readonly [number, number, number] }): null {
+  const camera = useThree((state) => state.camera);
+  const [x, y, z] = position;
+  useEffect(() => {
+    camera.position.set(x, y, z);
+    camera.rotation.set(0, 0, 0);
+  }, [camera, x, y, z]);
+  return null;
+}
+
+type LoadStatus = 'loading' | 'ready' | 'error';
+
 export function App() {
+  const [placeId, setPlaceId] = useState(initialPlaceId);
+  const [status, setStatus] = useState<LoadStatus>('loading');
+  const scene = SCENES.find((candidate) => candidate.placeId === placeId) ?? SCENES[0]!;
+  const setup = useMemo(() => buildSceneSetup(scene), [scene]);
+  const source = useMemo(
+    () => ({ kind: 'blurry' as const, placeId: scene.placeId, modelId: scene.modelId }),
+    [scene]
+  );
+
+  const chooseScene = (nextPlaceId: string) => {
+    setPlaceId(nextPlaceId);
+    setStatus('loading');
+    window.history.replaceState(null, '', `#place=${nextPlaceId}`);
+  };
+  const recordVisible = (siteIndex: number) => {
+    setup.visibleTimes[siteIndex] = performance.now();
+  };
+
   return (
     <>
       <Canvas
@@ -202,18 +246,45 @@ export function App() {
         fallback={<p>This app requires a browser with WebGL2 enabled.</p>}
       >
         <KeyboardCamera />
+        <CameraStart position={scene.start} />
         <SplatProvider quality={SPLAT_QUALITY}>
           <QualityLogger />
           {/* Inside the provider: it reads splat depth for occlusion. */}
-          <Fireworks sites={FIREWORK_SITES} onVisible={recordVisible} />
+          <Fireworks sites={setup.sites} onVisible={recordVisible} />
           <GaussianSplat
-            source={{ kind: 'blurry', ...SCENE }}
-            rotation={[-Math.PI / 2, 0, 0]}
+            source={source}
+            // The scene's model→world transform replaces position/rotation/scale.
+            matrix={setup.matrix}
+            matrixAutoUpdate={false}
             forceSHDegree={SH_DEGREE}
+            onLoadStart={() => setStatus('loading')}
+            onLoad={() => setStatus('ready')}
+            onError={() => setStatus('error')}
           />
         </SplatProvider>
       </Canvas>
-      <Minimap sites={MINIMAP_SITES} viewer={viewer} visibleTimes={visibleTimes} north={NORTH} />
+      <Minimap sites={setup.minimapSites} viewer={viewer} visibleTimes={setup.visibleTimes} north={setup.north} />
+      <div className="scene-picker">
+        <label htmlFor="scene-select">Location</label>
+        <select
+          id="scene-select"
+          value={scene.placeId}
+          onChange={(event) => {
+            chooseScene(event.target.value);
+            // Hand keyboard focus back so WASD moves the camera, not the menu.
+            event.target.blur();
+          }}
+        >
+          {SCENES.map((option) => (
+            <option key={option.placeId} value={option.placeId}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+        <span className={`scene-status is-${status}`} role="status">
+          {status === 'loading' ? 'Loading…' : status === 'error' ? 'Failed to load' : ''}
+        </span>
+      </div>
     </>
   );
 }

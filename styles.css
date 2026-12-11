@@ -97,3 +97,48 @@ canvas {
   .minimap { width: 160px; top: 12px; right: 12px; }
   .minimap-list { max-height: calc(100vh - 230px); }
 }
+
+/* --- Scene picker -------------------------------------------------------- */
+.scene-picker {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px - 210px - 16px); /* leave room for the minimap */
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid rgba(241, 243, 245, 0.16);
+  border-radius: 12px;
+  background: rgba(17, 20, 24, 0.78);
+  backdrop-filter: blur(6px);
+  font-size: 13px;
+}
+
+.scene-picker label {
+  color: rgba(241, 243, 245, 0.62);
+}
+
+.scene-picker select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 1px solid rgba(241, 243, 245, 0.24);
+  border-radius: 6px;
+  background: #1b2027;
+  color: #f1f3f5;
+  font: inherit;
+}
+
+.scene-status { color: rgba(241, 243, 245, 0.62); white-space: nowrap; }
+.scene-status.is-error { color: #ff6b6b; }
+
+@media (max-width: 480px) {
+  .scene-picker {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    max-width: calc(100vw - 24px);
+  }
+}
