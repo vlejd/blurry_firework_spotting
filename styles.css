@@ -15,3 +15,85 @@ body {
 canvas {
   display: block;
 }
+
+/* --- Minimap ------------------------------------------------------------- */
+.minimap {
+  --minimap-bg: rgba(17, 20, 24, 0.78);
+  --minimap-line: rgba(241, 243, 245, 0.16);
+  --minimap-text: #f1f3f5;
+  --minimap-muted: rgba(241, 243, 245, 0.62);
+  --minimap-dot: #9fb3c4;
+  --minimap-active: #ffd166;
+
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 210px;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--minimap-line);
+  border-radius: 12px;
+  background: var(--minimap-bg);
+  backdrop-filter: blur(6px);
+  color: var(--minimap-text);
+  font-size: 11px;
+  line-height: 1.3;
+  user-select: none;
+}
+
+.minimap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.minimap-disc { fill: rgba(0, 0, 0, 0.35); stroke: var(--minimap-line); }
+.minimap-ring { fill: none; stroke: var(--minimap-line); stroke-dasharray: 2 3; }
+.minimap-ring-label { fill: var(--minimap-muted); font-size: 6.5px; }
+.minimap-wedge { fill: rgba(255, 209, 102, 0.12); stroke: rgba(255, 209, 102, 0.35); stroke-width: 0.6; }
+.minimap-north { fill: #ff6b6b; font-size: 10px; font-weight: 700; }
+.minimap-you { fill: var(--minimap-text); }
+.minimap-dot { fill: var(--minimap-dot); stroke: rgba(0, 0, 0, 0.6); stroke-width: 0.6; cursor: help; }
+.minimap-dot.is-active { fill: var(--minimap-active); }
+
+.minimap-list {
+  margin: 8px 0 0;
+  padding: 0 2px 0 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+  /* All sites are listed; scroll if the window is too short to show them. */
+  max-height: calc(100vh - 290px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.minimap-list li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--minimap-muted);
+}
+
+.minimap-list li.is-active { color: var(--minimap-active); }
+
+.minimap-arrow {
+  display: inline-block;
+  text-align: center;
+  font-weight: 700;
+  color: var(--minimap-text);
+}
+
+.minimap-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.minimap-distance { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 480px) {
+  .minimap { width: 160px; top: 12px; right: 12px; }
+  .minimap-list { max-height: calc(100vh - 230px); }
+}

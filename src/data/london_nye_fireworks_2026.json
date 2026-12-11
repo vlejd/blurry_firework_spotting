@@ -1,0 +1,8 @@
+[
+  { "name": "London Eye", "lat": 51.5033, "lon": -0.1196 },
+  { "name": "London Eye Pier", "lat": 51.5028, "lon": -0.1205 },
+  { "name": "Centre barge", "lat": 51.5036, "lon": -0.1213 },
+  { "name": "Upstream barge", "lat": 51.5018, "lon": -0.1222 },
+  { "name": "Downstream barge", "lat": 51.5056, "lon": -0.1207 },
+  { "name": "Pontoon line (midpoint)", "lat": 51.5037, "lon": -0.1215 }
+]

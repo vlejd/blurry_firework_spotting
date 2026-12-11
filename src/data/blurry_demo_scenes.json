@@ -1,0 +1,17 @@
+[
+  { "name": "Seven Dials", "placeId": "h8oatg1xurke9ifl6yik99io", "lat": 51.5139, "lon": -0.1271 },
+  { "name": "Seven Dials (orbit)", "placeId": "aqti4ixwhzd0jukpfd2s48wg", "lat": 51.5139, "lon": -0.1271 },
+  { "name": "Ardingly Reservoir", "placeId": "gz2a09y6j9qynnspdjjh96er", "lat": 51.0405, "lon": -0.0935 },
+  { "name": "Bermondsey Street 1", "placeId": "ontzyu2s22qvbb3h01lcc3s3", "lat": 51.4995, "lon": -0.0818 },
+  { "name": "Bermondsey Street 2", "placeId": "rivon08ijebk5r4psl7x4j99", "lat": 51.4995, "lon": -0.0818 },
+  { "name": "Brick lane", "placeId": "b0c2fupbuh7b1q3m0vh1zyoh", "lat": 51.5215, "lon": -0.0717 },
+  { "name": "Coal Drops Yard", "placeId": "sb4eokldyfyb84ldcya6o0hx", "lat": 51.5357, "lon": -0.1257 },
+  { "name": "Lesnes Abbey", "placeId": "h9lfw757fdqhlmyjlcf359h1", "lat": 51.4893, "lon": 0.1376 },
+  { "name": "Market (Nová Tržnica)", "placeId": "ftsc1vxpdye66j5bzkwpy3ii", "lat": 48.1565, "lon": 17.1290 },
+  { "name": "Namestie slobody", "placeId": "ihsnli9p8sodlwpooz7yqsza", "lat": 48.1520, "lon": 17.1140 },
+  { "name": "Oxford Street 1", "placeId": "e06tv81e6csib9hu3vxocztq", "lat": 51.5152, "lon": -0.1418 },
+  { "name": "Oxford Street 2", "placeId": "t91a9ptjcjrm9bl9qcayy84i", "lat": 51.5152, "lon": -0.1418 },
+  { "name": "Shoreditch Streets", "placeId": "szeyfu2x6yup4ym5p12rs35p", "lat": 51.5255, "lon": -0.0790 },
+  { "name": "shoreditch-1", "placeId": "ffagxwy1gocgppvlcywa8bvv", "lat": 51.5255, "lon": -0.0790 },
+  { "name": "Spitalfields", "placeId": "ngzdubw9qcet8h87ysjxltut", "lat": 51.5197, "lon": -0.0754 }
+]
