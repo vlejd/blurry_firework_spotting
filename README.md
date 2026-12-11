@@ -29,7 +29,9 @@ The SDK handles model loading. In Three.js, dispose models and the runtime when 
 
 # Deployment
 
-This repo will be automatically deployed by the Blurry team :)
+Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy-pages.yml` (one-time setup: repo **Settings → Pages → Source: GitHub Actions**). The site is served at `https://<user>.github.io/<repo-name>/`; the workflow passes that subpath to Vite with `--base`.
+
+To build the same thing locally: `npm run build -- --base=/<repo-name>/`, then `npx vite preview --base=/<repo-name>/`.
 
 # License
 
